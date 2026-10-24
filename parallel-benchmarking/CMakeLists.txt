@@ -1,6 +1,11 @@
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.20)
 
 project(parallel_benchmarking LANGUAGES CXX)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,12 +42,10 @@ if(ENABLE_CUDA)
 
     if(CMAKE_CUDA_COMPILER)
 
-        set(
-            CMAKE_CUDA_ARCHITECTURES
-            86
-            CACHE STRING
-            "CUDA architectures to build for"
-        )
+        if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+            set(CMAKE_CUDA_ARCHITECTURES 86 CACHE STRING
+                "CUDA architectures to build for")
+        endif()
 
         enable_language(CUDA)
 
@@ -82,6 +85,7 @@ add_subdirectory(kernels/openmp)
 add_subdirectory(kernels/mpi)
 add_subdirectory(kernels/serial)
 add_subdirectory(kernels/tests)
+add_subdirectory(kernels/helper)
 if(HAS_CUDA)
     add_subdirectory(kernels/cuda)
 endif()
